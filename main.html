@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Cheatsheet — Interactive Learning</title>
+    <style>
+        :root {
+            --primary: #06b6d4;
+            --primary-dark: #0891b2;
+            --dark-bg: #0f1724;
+            --card-bg: #1e293b;
+            --card-hover: #1e3a5c;
+            --text-light: #f0f0f0;
+            --text-dim: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #334155;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        #search {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: var(--text-light);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        #search:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 150px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        .cheatsheet {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .category {
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid transparent;
+        }
+
+        .category:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary);
+        }
+
+        .category-header {
+            padding: 18px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(6, 182, 212, 0.1);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .category-header:hover {
+            background: rgba(6, 182, 212, 0.2);
+        }
+
+        .category-header span {
+            transition: transform 0.3s ease;
+            color: var(--primary);
+        }
+
+        .category-header.active span {
+            transform: rotate(90deg);
+        }
+
+        .category-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .command {
+            padding: 14px 20px;
+            border-bottom: 1px solid #334155;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .command:hover {
+            background: var(--card-hover);
+        }
+
+        .command:last-child {
+            border-bottom: none;
+        }
+
+        .command-icon {
+            color: var(--primary);
+            font-size: 16px;
+        }
+
+        .command-desc {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 5px;
+        }
+
+        .command-content {
+            flex: 1;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            opacity: 0;
+        }
+
+        .command:hover .copy-btn {
+            opacity: 1;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--primary);
+        }
+
+        .copy-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .copy-notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .progress-container {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #334155;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            color: var(--text-dim);
+            font-size: 14px;
+        }
+
+        .highlight {
+            background-color: rgba(255, 255, 0, 0.3);
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .cheatsheet {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .stat-card {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .category-header {
+                font-size: 16px;
+                padding: 15px;
+            }
+
+            .command {
+                padding: 12px 15px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Docker Cheatsheet — Interactive Learning</h1>
+            <p class="subtitle">Learn Docker commands efficiently with this interactive reference</p>
+
+            <div class="search-container">
+                <input type="text" id="search" placeholder="Search Docker commands...">
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-commands">0</div>
+                    <div class="stat-label">Total Commands</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="viewed-commands">0</div>
+                    <div class="stat-label">Viewed Commands</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="copied-commands">0</div>
+                    <div class="stat-label">Copied Commands</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="cheatsheet">
+            <!-- Images Category -->
+            <div class="category">
+                <div class="category-header">Images <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker images</div>
+                            <div class="command-desc">List all Docker images on your system</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker pull ubuntu</div>
+                            <div class="command-desc">Download the Ubuntu image from Docker Hub</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker search nginx</div>
+                            <div class="command-desc">Search Docker Hub for NGINX images</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker rmi &lt;image_id&gt;</div>
+                            <div class="command-desc">Remove a specific Docker image</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Containers Category -->
+            <div class="category">
+                <div class="category-header">Containers <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker ps</div>
+                            <div class="command-desc">List running containers</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker ps -a</div>
+                            <div class="command-desc">List all containers (including stopped ones)</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker run -it ubuntu bash</div>
+                            <div class="command-desc">Run a container interactively with bash shell</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker stop &lt;container_id&gt;</div>
+                            <div class="command-desc">Stop a running container</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker rm &lt;container_id&gt;</div>
+                            <div class="command-desc">Remove a container</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Volumes Category -->
+            <div class="category">
+                <div class="category-header">Volumes <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker volume create mydata</div>
+                            <div class="command-desc">Create a named volume</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker volume ls</div>
+                            <div class="command-desc">List all volumes</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker run -v mydata:/data ubuntu</div>
+                            <div class="command-desc">Mount a volume to a container</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Networks Category -->
+            <div class="category">
+                <div class="category-header">Networks <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker network ls</div>
+                            <div class="command-desc">List all networks</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker network create mynetwork</div>
+                            <div class="command-desc">Create a custom network</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker run --network=mynetwork myapp</div>
+                            <div class="command-desc">Run a container on a specific network</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Docker Compose Category -->
+            <div class="category">
+                <div class="category-header">Docker Compose <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker compose up -d</div>
+                            <div class="command-desc">Start services in detached mode</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker compose ps</div>
+                            <div class="command-desc">List Compose services</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker compose logs</div>
+                            <div class="command-desc">View output from services</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                    <div class="command">
+                        <div class="command-icon">▶</div>
+                        <div class="command-content">
+                            <div>docker compose down</div>
+                            <div class="command-desc">Stop and remove containers, networks</div>
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text" id="progress-text">Learning Progress: 0%</div>
+        </div>
+    </div>
+
+    <div class="copy-notification" id="copy-notification">Command copied to clipboard!</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize stats
+            const totalCommands = document.querySelectorAll('.command').length;
+            document.getElementById('total-commands').textContent = totalCommands;
+
+            // Track user progress
+            let viewedCommands = new Set();
+            let copiedCommands = new Set();
+
+            // Update progress display
+            function updateProgress() {
+                const viewedCount = viewedCommands.size;
+                const copiedCount = copiedCommands.size;
+
+                document.getElementById('viewed-commands').textContent = viewedCount;
+                document.getElementById('copied-commands').textContent = copiedCount;
+
+                // Calculate progress (viewing counts for 50%, copying for 50%)
+                const progress = Math.min(100, ((viewedCount / totalCommands) * 50) + ((copiedCount / totalCommands) * 50));
+                document.getElementById('progress-fill').style.width = `${progress}%`;
+                document.getElementById('progress-text').textContent = `Learning Progress: ${Math.round(progress)}%`;
+            }
+
+            // Toggle category expansion
+            const categories = document.querySelectorAll('.category');
+            categories.forEach(cat => {
+                const header = cat.querySelector('.category-header');
+                const body = cat.querySelector('.category-body');
+
+                header.addEventListener('click', () => {
+                    const expanded = body.style.maxHeight && body.style.maxHeight !== '0px';
+
+                    // Close all other categories
+                    document.querySelectorAll('.category-body').forEach(b => {
+                        if (b !== body) {
+                            b.style.maxHeight = null;
+                            b.parentElement.querySelector('.category-header').classList.remove('active');
+                        }
+                    });
+
+                    // Toggle current category
+                    if (!expanded) {
+                        body.style.maxHeight = body.scrollHeight + "px";
+                        header.classList.add('active');
+
+                        // Mark commands as viewed when category is opened
+                        const commands = body.querySelectorAll('.command');
+                        commands.forEach(cmd => {
+                            viewedCommands.add(cmd.querySelector('.command-content div:first-child').textContent);
+                        });
+                        updateProgress();
+                    } else {
+                        body.style.maxHeight = null;
+                        header.classList.remove('active');
+                    }
+                });
+            });
+
+            // Copy command functionality
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            const notification = document.getElementById('copy-notification');
+
+            copyButtons.forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const commandText = this.parentElement.querySelector('.command-content div:first-child').textContent;
+
+                    // Copy to clipboard
+                    navigator.clipboard.writeText(commandText).then(() => {
+                        // Show notification
+                        notification.classList.add('show');
+                        setTimeout(() => {
+                            notification.classList.remove('show');
+                        }, 2000);
+
+                        // Track copied command
+                        copiedCommands.add(commandText);
+                        updateProgress();
+                    });
+                });
+            });
+
+            // Search functionality
+            const searchInput = document.getElementById('search');
+
+            searchInput.addEventListener('input', function () {
+                const searchTerm = this.value.toLowerCase();
+
+                // If search is empty, show all commands
+                if (!searchTerm) {
+                    document.querySelectorAll('.command').forEach(cmd => {
+                        cmd.style.display = 'flex';
+                        // Remove highlights
+                        const content = cmd.querySelector('.command-content');
+                        content.innerHTML = content.innerHTML.replace(/<span class="highlight">|<\/span>/g, '');
+                    });
+                    return;
+                }
+
+                // Search through commands
+                document.querySelectorAll('.command').forEach(cmd => {
+                    const commandText = cmd.querySelector('.command-content div:first-child').textContent.toLowerCase();
+                    const commandDesc = cmd.querySelector('.command-desc').textContent.toLowerCase();
+
+                    if (commandText.includes(searchTerm) || commandDesc.includes(searchTerm)) {
+                        cmd.style.display = 'flex';
+
+                        // Highlight matching text
+                        const content = cmd.querySelector('.command-content');
+                        let html = content.innerHTML;
+
+                        // Remove previous highlights
+                        html = html.replace(/<span class="highlight">|<\/span>/g, '');
+
+                        // Add new highlights
+                        const regex = new RegExp(`(${searchTerm})`, 'gi');
+                        html = html.replace(regex, '<span class="highlight">$1</span>');
+
+                        content.innerHTML = html;
+                    } else {
+                        cmd.style.display = 'none';
+                    }
+                });
+
+                // Expand categories that have visible commands
+                document.querySelectorAll('.category').forEach(cat => {
+                    const body = cat.querySelector('.category-body');
+                    const visibleCommands = body.querySelectorAll('.command[style="display: flex"]');
+
+                    if (visibleCommands.length > 0) {
+                        body.style.maxHeight = body.scrollHeight + "px";
+                        cat.querySelector('.category-header').classList.add('active');
+                    }
+                });
+            });
+
+            // Initialize progress
+            updateProgress();
+        });
+    </script>
+</body>
+
+</html>

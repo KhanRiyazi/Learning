@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Actions Mastery - Advanced Workflows & Techniques</title>
+    <style>
+        :root {
+            --primary: #2088ff;
+            --primary-dark: #0066cc;
+            --secondary: #6e5494;
+            --dark-bg: #0d1117;
+            --card-bg: #161b22;
+            --card-hover: #1e2838;
+            --text-light: #f0f6fc;
+            --text-dim: #8b949e;
+            --success: #3fb950;
+            --warning: #d29922;
+            --danger: #f85149;
+            --code-bg: #0a0f1a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #30363d;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        #search {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+            background: var(--card-bg);
+            color: var(--text-light);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        #search:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(32, 136, 255, 0.2);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 6px;
+            text-align: center;
+            min-width: 150px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        .cheatsheet {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .category {
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #30363d;
+        }
+
+        .category:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary);
+        }
+
+        .category-header {
+            padding: 18px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(32, 136, 255, 0.1);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .category-header:hover {
+            background: rgba(32, 136, 255, 0.2);
+        }
+
+        .category-header span {
+            transition: transform 0.3s ease;
+            color: var(--primary);
+        }
+
+        .category-header.active span {
+            transform: rotate(90deg);
+        }
+
+        .category-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .technique {
+            padding: 16px 20px;
+            border-bottom: 1px solid #30363d;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .technique:hover {
+            background: var(--card-hover);
+        }
+
+        .technique:last-child {
+            border-bottom: none;
+        }
+
+        .technique-title {
+            font-weight: 600;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .technique-icon {
+            color: var(--primary);
+        }
+
+        .technique-code {
+            background: var(--code-bg);
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            color: var(--text-light);
+            overflow-x: auto;
+            border-left: 3px solid var(--primary);
+            line-height: 1.4;
+        }
+
+        .technique-desc {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: var(--text-dim);
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            align-self: flex-end;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+
+        .technique:hover .copy-btn {
+            opacity: 1;
+        }
+
+        .copy-btn:hover {
+            background: rgba(32, 136, 255, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .copy-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .copy-notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .progress-container {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #30363d;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            color: var(--text-dim);
+            font-size: 14px;
+        }
+
+        .highlight {
+            background-color: rgba(32, 136, 255, 0.3);
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .difficulty.easy {
+            background: var(--success);
+            color: white;
+        }
+
+        .difficulty.medium {
+            background: var(--warning);
+            color: black;
+        }
+
+        .difficulty.hard {
+            background: var(--danger);
+            color: white;
+        }
+
+        .yaml-key {
+            color: #7ee787;
+        }
+
+        .yaml-string {
+            color: #a5d6ff;
+        }
+
+        .yaml-number {
+            color: #ff7b72;
+        }
+
+        .yaml-comment {
+            color: #8b949e;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .cheatsheet {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .stat-card {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .category-header {
+                font-size: 16px;
+                padding: 15px;
+            }
+
+            .technique {
+                padding: 12px 15px;
+            }
+
+            .technique-code {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>GitHub Actions Mastery</h1>
+            <p class="subtitle">Advanced workflows, optimization techniques, and CI/CD best practices</p>
+
+            <div class="search-container">
+                <input type="text" id="search" placeholder="Search GitHub Actions workflows...">
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-techniques">0</div>
+                    <div class="stat-label">Total Workflows</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="viewed-techniques">0</div>
+                    <div class="stat-label">Viewed Workflows</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="copied-techniques">0</div>
+                    <div class="stat-label">Copied Workflows</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="cheatsheet">
+            <!-- Advanced Workflow Patterns -->
+            <div class="category">
+                <div class="category-header">Advanced Workflow Patterns <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🔄</span>
+                            Matrix Builds
+                            <span class="difficulty medium">Medium</span>
+                        </div>
+                        <div class="technique-code">name: Matrix Build
+                            on: [push]
+                            jobs:
+                            test:
+                            runs-on: ${{ matrix.os }}
+                            strategy:
+                            matrix:
+                            os: [ubuntu-latest, windows-latest, macos-latest]
+                            node-version: [14, 16, 18]
+                            steps:
+                            - uses: actions/checkout@v4
+                            - uses: actions/setup-node@v3
+                            with:
+                            node-version: ${{ matrix.node-version }}</div>
+                        <div class="technique-desc">Run tests across multiple OS and version combinations simultaneously
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🔄</span>
+                            Reusable Workflows
+                            <span class="difficulty hard">Hard</span>
+                        </div>
+                        <div class="technique-code"># .github/workflows/deploy.yml
+                            name: Reusable Deploy
+                            on:
+                            workflow_call:
+                            inputs:
+                            environment:
+                            required: true
+                            type: string
+                            jobs:
+                            deploy:
+                            runs-on: ubuntu-latest
+                            steps:
+                            - name: Deploy to ${{ inputs.environment }}
+                            run: echo "Deploying to ${{ inputs.environment }}"</div>
+                        <div class="technique-desc">Create reusable workflows that can be called from other workflows
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🔄</span>
+                            Conditional Jobs & Steps
+                            <span class="difficulty medium">Medium</span>
+                        </div>
+                        <div class="technique-code">jobs:
+                            deploy:
+                            runs-on: ubuntu-latest
+                            if: github.ref == 'refs/heads/main'
+                            steps:
+                            - name: Production Deploy
+                            if: contains(github.event.head_commit.message, '[deploy]')
+                            run: echo "Deploying to production"
+
+                            - name: Staging Deploy
+                            if: github.ref == 'refs/heads/develop'
+                            run: echo "Deploying to staging"</div>
+                        <div class="technique-desc">Execute jobs and steps based on conditions like branch, commit
+                            message, or event type</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optimization & Performance -->
+            <div class="category">
+                <div class="category-header">Optimization & Performance <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">⚡</span>
+                            Caching Dependencies
+                            <span class="difficulty medium">Medium</span>
+                        </div>
+                        <div class="technique-code">- name: Cache node modules
+                            uses: actions/cache@v3
+                            with:
+                            path: ~/.npm
+                            key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+                            restore-keys: |
+                            ${{ runner.os }}-node-
+
+                            - name: Cache Docker layers
+                            uses: actions/cache@v3
+                            with:
+                            path: /tmp/.buildx-cache
+                            key: ${{ runner.os }}-buildx-${{ github.sha }}
+                            restore-keys: |
+                            ${{ runner.os }}-buildx-</div>
+                        <div class="technique-desc">Speed up workflows by caching dependencies and build artifacts</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">⚡</span>
+                            Build Matrix Optimization
+                            <span class="difficulty hard">Hard</span>
+                        </div>
+                        <div class="technique-code">jobs:
+                            test:
+                            runs-on: ubuntu-latest
+                            strategy:
+                            matrix:
+                            # Only test on latest versions for PRs
+                            node-version: ${{ github.event_name == 'pull_request' && '[18]' || '[14, 16, 18]' }}
+                            # Exclude specific combinations
+                            exclude:
+                            - node-version: 14
+                            os: windows-latest
+                            steps:
+                            - uses: actions/setup-node@v3
+                            with:
+                            node-version: ${{ matrix.node-version }}</div>
+                        <div class="technique-desc">Optimize matrix builds by excluding combinations and conditionally
+                            setting matrix values</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">⚡</span>
+                            Dependency Caching with restore-keys
+                            <span class="difficulty medium">Medium</span>
+                        </div>
+                        <div class="technique-code">- name: Cache Python packages
+                            uses: actions/cache@v3
+                            with:
+                            path: |
+                            ~/.cache/pip
+                            ~/.local
+                            key: ${{ runner.os }}-python-${{ hashFiles('**/requirements.txt') }}
+                            restore-keys: |
+                            ${{ runner.os }}-python-
+                            ${{ runner.os }}-</div>
+                        <div class="technique-desc">Use restore-keys to fall back to older caches when exact match isn't
+                            found</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security & Secrets -->
+            <div class="category">
+                <div class="category-header">Security & Secrets <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🔒</span>
+                            Environment-specific Secrets
+                            <span class="difficulty medium">Medium</span>
+                        </div>
+                        <div class="technique-code">jobs:
+                            deploy:
+                            runs-on: ubuntu-latest
+                            environment:
+                            name: production
+                            url: https://api.example.com
+                            steps:
+                            - name: Deploy to production
+                            run: |
+                            echo "Deploying with secret: ${{ secrets.API_KEY }}"
+                            env:
+                            DATABASE_URL: ${{ secrets.DATABASE_URL }}</div>
+                        <div class="technique-desc">Use environment-specific secrets and protection rules</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🔒</span>
+                            OIDC for Cloud Authentication
+                            <span class="difficulty hard">Hard</span>
+                        </div>
+                        <div class="technique-code">permissions:
+                            id-token: write
+                            contents: read
+
+                            jobs:
+                            deploy:
+                            runs-on: ubuntu-latest
+                            steps:
+                            - name: Configure AWS credentials
+                            uses: aws-actions/configure-aws-credentials@v2
+                            with:
+                            role-to-assume: arn:aws:iam::123456789012:role/my-github-role
+                            aws-region: us-east-1</div>
+                        <div class="technique-desc">Use OpenID Connect for secure cloud authentication without storing
+                            long-lived credentials</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🔒</span>
+                            Secret Masking & Security
+                            <span class="difficulty easy">Easy</span>
+                        </div>
+                        <div class="technique-code">- name: Handle secrets safely
+                            run: |
+                            # This will be masked in logs
+                            echo "::add-mask::${{ secrets.MY_SECRET }}"
+
+                            # Use environment variables for secrets
+                            echo "Token is $TOKEN"
+                            env:
+                            TOKEN: ${{ secrets.API_TOKEN }}</div>
+                        <div class="technique-desc">Prevent secret leakage in logs and use environment variables for
+                            sensitive data</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Triggers & Events -->
+            <div class="category">
+                <div class="category-header">Advanced Triggers & Events <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🎯</span>
+                            Path Filters & Conditional Workflows
+                            <span class="difficulty medium">Medium</span>
+                        </div>
+                        <div class="technique-code">on:
+                            push:
+                            branches: [main]
+                            paths:
+                            - 'src/**'
+                            - 'package.json'
+                            pull_request:
+                            branches: [main]
+                            paths-ignore:
+                            - 'docs/**'
+                            - '**.md'
+
+                            # Skip workflow based on condition
+                            jobs:
+                            build:
+                            if: contains(github.event.head_commit.message, '[skip ci]') == false
+                            runs-on: ubuntu-latest
+                            steps:
+                            - run: echo "Building..."</div>
+                        <div class="technique-desc">Run workflows only when specific files change or skip based on
+                            commit messages</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🎯</span>
+                            Manual Triggers (workflow_dispatch)
+                            <span class="difficulty easy">Easy</span>
+                        </div>
+                        <div class="technique-code">on:
+                            workflow_dispatch:
+                            inputs:
+                            environment:
+                            description: 'Deployment environment'
+                            required: true
+                            default: 'staging'
+                            type: choice
+                            options:
+                            - staging
+                            - production
+                            version:
+                            description: 'App version'
+                            required: false
+                            type: string
+
+                            jobs:
+                            deploy:
+                            runs-on: ubuntu-latest
+                            steps:
+                            - name: Deploy to ${{ github.event.inputs.environment }}
+                            run: echo "Deploying version ${{ github.event.inputs.version }}"</div>
+                        <div class="technique-desc">Create manually triggered workflows with input parameters</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🎯</span>
+                            Scheduled Workflows with Cron
+                            <span class="difficulty medium">Medium</span>
+                        </div>
+                        <div class="technique-code">on:
+                            schedule:
+                            # Run at 2:30 AM every day
+                            - cron: '30 2 * * *'
+                            # Run every 6 hours
+                            - cron: '0 */6 * * *'
+                            # Also run on manual trigger
+                            workflow_dispatch:
+
+                            jobs:
+                            cleanup:
+                            runs-on: ubuntu-latest
+                            steps:
+                            - name: Clean up old artifacts
+                            run: |
+                            echo "Running scheduled cleanup"
+                            # Cleanup logic here</div>
+                        <div class="technique-desc">Automate recurring tasks with cron schedules and combine with manual
+                            triggers</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Docker & Container Actions -->
+            <div class="category">
+                <div class="category-header">Docker & Container Actions <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🐳</span>
+                            Multi-architecture Docker Builds
+                            <span class="difficulty hard">Hard</span>
+                        </div>
+                        <div class="technique-code">name: Build Multi-arch Docker
+                            on: [push]
+                            jobs:
+                            build:
+                            runs-on: ubuntu-latest
+                            steps:
+                            - name: Set up QEMU
+                            uses: docker/setup-qemu-action@v2
+
+                            - name: Set up Docker Buildx
+                            uses: docker/setup-buildx-action@v2
+
+                            - name: Build and push
+                            uses: docker/build-push-action@v4
+                            with:
+                            push: true
+                            tags: user/app:latest
+                            platforms: linux/amd64,linux/arm64</div>
+                        <div class="technique-desc">Build Docker images for multiple architectures using Buildx</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🐳</span>
+                            Custom Container Actions
+                            <span class="difficulty hard">Hard</span>
+                        </div>
+                        <div class="technique-code"># action.yml
+                            name: 'Custom Linter'
+                            description: 'Run custom linter in container'
+                            inputs:
+                            config-file:
+                            description: 'Linter config file'
+                            required: false
+                            default: '.linterrc'
+                            runs:
+                            using: 'docker'
+                            image: 'Dockerfile'
+                            args:
+                            - ${{ inputs.config-file }}
+
+                            # In workflow
+                            - name: Run custom linter
+                            uses: ./.github/actions/custom-linter
+                            with:
+                            config-file: 'custom-config.json'</div>
+                        <div class="technique-desc">Create reusable container actions with custom Docker images</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">🐳</span>
+                            Service Containers
+                            <span class="difficulty medium">Medium</span>
+                        </div>
+                        <div class="technique-code">jobs:
+                            test:
+                            runs-on: ubuntu-latest
+                            services:
+                            postgres:
+                            image: postgres:14
+                            env:
+                            POSTGRES_PASSWORD: postgres
+                            options: >-
+                            --health-cmd pg_isready
+                            --health-interval 10s
+                            --health-timeout 5s
+                            --health-retries 5
+                            ports:
+                            - 5432:5432
+                            steps:
+                            - name: Connect to PostgreSQL
+                            run: |
+                            pg_isready -h localhost -p 5432</div>
+                        <div class="technique-desc">Run services like databases in containers for integration testing
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Job Control -->
+            <div class="category">
+                <div class="category-header">Advanced Job Control <span>&#9654;</span></div>
+                <div class="category-body">
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">⚙️</span>
+                            Job Dependencies & Needs
+                            <span class="difficulty medium">Medium</span>
+                        </div>
+                        <div class="technique-code">jobs:
+                            lint:
+                            runs-on: ubuntu-latest
+                            steps:
+                            - run: echo "Linting code"
+
+                            test:
+                            runs-on: ubuntu-latest
+                            needs: lint
+                            steps:
+                            - run: echo "Running tests"
+
+                            deploy:
+                            runs-on: ubuntu-latest
+                            needs: [lint, test]
+                            if: github.ref == 'refs/heads/main'
+                            steps:
+                            - run: echo "Deploying application"</div>
+                        <div class="technique-desc">Control job execution order and create dependency chains</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">⚙️</span>
+                            Outputs & Job Communication
+                            <span class="difficulty hard">Hard</span>
+                        </div>
+                        <div class="technique-code">jobs:
+                            build:
+                            runs-on: ubuntu-latest
+                            outputs:
+                            version: ${{ steps.version.outputs.version }}
+                            image-tag: ${{ steps.tag.outputs.tag }}
+                            steps:
+                            - name: Get version
+                            id: version
+                            run: echo "::set-output name=version::1.0.0"
+
+                            - name: Create image tag
+                            id: tag
+                            run: echo "::set-output name=tag::app-${{ github.sha }}"
+
+                            deploy:
+                            runs-on: ubuntu-latest
+                            needs: build
+                            steps:
+                            - name: Use outputs
+                            run: |
+                            echo "Version: ${{ needs.build.outputs.version }}"
+                            echo "Tag: ${{ needs.build.outputs.image-tag }}"</div>
+                        <div class="technique-desc">Pass data between jobs using outputs for dynamic workflow behavior
+                        </div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                    <div class="technique">
+                        <div class="technique-title">
+                            <span class="technique-icon">⚙️</span>
+                            Concurrency & Cancellation
+                            <span class="difficulty medium">Medium</span>
+                        </div>
+                        <div class="technique-code">name: CI Pipeline
+                            on:
+                            push:
+                            branches: [main, develop]
+                            pull_request:
+
+                            concurrency:
+                            group: ${{ github.workflow }}-${{ github.ref }}
+                            cancel-in-progress: true
+
+                            jobs:
+                            test:
+                            runs-on: ubuntu-latest
+                            steps:
+                            - run: echo "Running tests..."</div>
+                        <div class="technique-desc">Cancel in-progress workflows when new commits are pushed to the same
+                            branch</div>
+                        <button class="copy-btn" title="Copy to clipboard">📋 Copy YAML</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text" id="progress-text">Mastery Progress: 0%</div>
+        </div>
+    </div>
+
+    <div class="copy-notification" id="copy-notification">Workflow copied to clipboard!</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize stats
+            const totalTechniques = document.querySelectorAll('.technique').length;
+            document.getElementById('total-techniques').textContent = totalTechniques;
+
+            // Track user progress
+            let viewedTechniques = new Set();
+            let copiedTechniques = new Set();
+
+            // Update progress display
+            function updateProgress() {
+                const viewedCount = viewedTechniques.size;
+                const copiedCount = copiedTechniques.size;
+
+                document.getElementById('viewed-techniques').textContent = viewedCount;
+                document.getElementById('copied-techniques').textContent = copiedCount;
+
+                // Calculate progress (viewing counts for 50%, copying for 50%)
+                const progress = Math.min(100, ((viewedCount / totalTechniques) * 50) + ((copiedCount / totalTechniques) * 50));
+                document.getElementById('progress-fill').style.width = `${progress}%`;
+                document.getElementById('progress-text').textContent = `Mastery Progress: ${Math.round(progress)}%`;
+            }
+
+            // Toggle category expansion
+            const categories = document.querySelectorAll('.category');
+            categories.forEach(cat => {
+                const header = cat.querySelector('.category-header');
+                const body = cat.querySelector('.category-body');
+
+                header.addEventListener('click', () => {
+                    const expanded = body.style.maxHeight && body.style.maxHeight !== '0px';
+
+                    // Close all other categories
+                    document.querySelectorAll('.category-body').forEach(b => {
+                        if (b !== body) {
+                            b.style.maxHeight = null;
+                            b.parentElement.querySelector('.category-header').classList.remove('active');
+                        }
+                    });
+
+                    // Toggle current category
+                    if (!expanded) {
+                        body.style.maxHeight = body.scrollHeight + "px";
+                        header.classList.add('active');
+
+                        // Mark techniques as viewed when category is opened
+                        const techniques = body.querySelectorAll('.technique');
+                        techniques.forEach(tech => {
+                            viewedTechniques.add(tech.querySelector('.technique-title').textContent.trim());
+                        });
+                        updateProgress();
+                    } else {
+                        body.style.maxHeight = null;
+                        header.classList.remove('active');
+                    }
+                });
+            });
+
+            // Copy code functionality
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            const notification = document.getElementById('copy-notification');
+
+            copyButtons.forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const codeText = this.parentElement.querySelector('.technique-code').textContent;
+
+                    // Copy to clipboard
+                    navigator.clipboard.writeText(codeText).then(() => {
+                        // Show notification
+                        notification.classList.add('show');
+                        setTimeout(() => {
+                            notification.classList.remove('show');
+                        }, 2000);
+
+                        // Track copied technique
+                        copiedTechniques.add(this.parentElement.querySelector('.technique-title').textContent.trim());
+                        updateProgress();
+                    });
+                });
+            });
+
+            // Search functionality
+            const searchInput = document.getElementById('search');
+
+            searchInput.addEventListener('input', function () {
+                const searchTerm = this.value.toLowerCase();
+
+                // If search is empty, show all techniques
+                if (!searchTerm) {
+                    document.querySelectorAll('.technique').forEach(tech => {
+                        tech.style.display = 'flex';
+                        // Remove highlights
+                        const title = tech.querySelector('.technique-title');
+                        const code = tech.querySelector('.technique-code');
+                        const desc = tech.querySelector('.technique-desc');
+
+                        [title, code, desc].forEach(el => {
+                            if (el) {
+                                el.innerHTML = el.innerHTML.replace(/<span class="highlight">|<\/span>/g, '');
+                            }
+                        });
+                    });
+                    return;
+                }
+
+                // Search through techniques
+                document.querySelectorAll('.technique').forEach(tech => {
+                    const title = tech.querySelector('.technique-title').textContent.toLowerCase();
+                    const code = tech.querySelector('.technique-code').textContent.toLowerCase();
+                    const desc = tech.querySelector('.technique-desc').textContent.toLowerCase();
+
+                    if (title.includes(searchTerm) || code.includes(searchTerm) || desc.includes(searchTerm)) {
+                        tech.style.display = 'flex';
+
+                        // Highlight matching text
+                        const elements = [
+                            tech.querySelector('.technique-title'),
+                            tech.querySelector('.technique-code'),
+                            tech.querySelector('.technique-desc')
+                        ];
+
+                        elements.forEach(el => {
+                            if (el) {
+                                let html = el.innerHTML;
+
+                                // Remove previous highlights
+                                html = html.replace(/<span class="highlight">|<\/span>/g, '');
+
+                                // Add new highlights
+                                const regex = new RegExp(`(${searchTerm})`, 'gi');
+                                html = html.replace(regex, '<span class="highlight">$1</span>');
+
+                                el.innerHTML = html;
+                            }
+                        });
+                    } else {
+                        tech.style.display = 'none';
+                    }
+                });
+
+                // Expand categories that have visible techniques
+                document.querySelectorAll('.category').forEach(cat => {
+                    const body = cat.querySelector('.category-body');
+                    const visibleTechniques = body.querySelectorAll('.technique[style="display: flex"]');
+
+                    if (visibleTechniques.length > 0) {
+                        body.style.maxHeight = body.scrollHeight + "px";
+                        cat.querySelector('.category-header').classList.add('active');
+                    }
+                });
+            });
+
+            // Initialize progress
+            updateProgress();
+        });
+    </script>
+</body>
+
+</html>

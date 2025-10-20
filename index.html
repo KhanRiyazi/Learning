@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Cheatsheet — Interactive</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f1724;
+            color: #f0f0f0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #06b6d4;
+            margin-bottom: 20px;
+        }
+
+        .cheatsheet {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .category {
+            background: #1e293b;
+            border: 1px solid #06b6d4;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category:hover {
+            transform: scale(1.02);
+        }
+
+        .category-header {
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f1724;
+        }
+
+        .category-header span {
+            transition: transform 0.3s ease;
+        }
+
+        .category-header.active span {
+            transform: rotate(90deg);
+        }
+
+        .category-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: #1e293b;
+        }
+
+        .command {
+            padding: 12px 25px;
+            border-bottom: 1px solid #334155;
+            font-family: monospace;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .command:hover {
+            background: #0f1724;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .category-header {
+                font-size: 16px;
+            }
+
+            .command {
+                font-size: 13px;
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Docker Cheatsheet — Interactive</h1>
+    <div class="cheatsheet">
+        <!-- Category Example -->
+        <div class="category">
+            <div class="category-header">Images <span>&#9654;</span></div>
+            <div class="category-body">
+                <div class="command">docker images</div>
+                <div class="command">docker pull ubuntu</div>
+                <div class="command">docker search nginx</div>
+                <div class="command">docker rmi &lt;image_id&gt;</div>
+            </div>
+        </div>
+
+        <div class="category">
+            <div class="category-header">Containers <span>&#9654;</span></div>
+            <div class="category-body">
+                <div class="command">docker ps</div>
+                <div class="command">docker ps -a</div>
+                <div class="command">docker run -it ubuntu bash</div>
+                <div class="command">docker stop &lt;container_id&gt;</div>
+                <div class="command">docker rm &lt;container_id&gt;</div>
+            </div>
+        </div>
+
+        <div class="category">
+            <div class="category-header">Volumes <span>&#9654;</span></div>
+            <div class="category-body">
+                <div class="command">docker volume create mydata</div>
+                <div class="command">docker volume ls</div>
+                <div class="command">docker run -v mydata:/data ubuntu</div>
+            </div>
+        </div>
+
+        <div class="category">
+            <div class="category-header">Networks <span>&#9654;</span></div>
+            <div class="category-body">
+                <div class="command">docker network ls</div>
+                <div class="command">docker network create mynetwork</div>
+                <div class="command">docker run --network=mynetwork myapp</div>
+            </div>
+        </div>
+
+        <div class="category">
+            <div class="category-header">Docker Compose <span>&#9654;</span></div>
+            <div class="category-body">
+                <div class="command">docker compose up -d</div>
+                <div class="command">docker compose ps</div>
+                <div class="command">docker compose logs</div>
+                <div class="command">docker compose down</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const categories = document.querySelectorAll('.category');
+        categories.forEach(cat => {
+            const header = cat.querySelector('.category-header');
+            const body = cat.querySelector('.category-body');
+            header.addEventListener('click', () => {
+                const expanded = body.style.maxHeight && body.style.maxHeight !== '0px';
+                // Collapse all
+                document.querySelectorAll('.category-body').forEach(b => b.style.maxHeight = null);
+                document.querySelectorAll('.category-header').forEach(h => h.classList.remove('active'));
+                if (!expanded) {
+                    body.style.maxHeight = body.scrollHeight + "px";
+                    header.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>
