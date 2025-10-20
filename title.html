@@ -4,992 +4,165 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Developer Cheatsheets Hub</title>
+    <title>Docker Cheatsheet — Interactive</title>
     <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --secondary: #7c3aed;
-            --accent: #06b6d4;
-            --dark-bg: #0f172a;
-            --card-bg: #1e293b;
-            --text-light: #f8fafc;
-            --text-dim: #94a3b8;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: linear-gradient(135deg, var(--dark-bg) 0%, #1e293b 100%);
-            color: var(--text-light);
-            line-height: 1.6;
-            min-height: 100vh;
-            padding-top: 80px;
-            /* Space for fixed navbar */
+            font-family: Arial, sans-serif;
+            background: #0f1724;
+            color: #f0f0f0;
+            padding: 20px;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        /* Fixed Navigation */
-        .navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid #334155;
-            z-index: 1000;
-            padding: 1rem 0;
-        }
-
-        .nav-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .nav-logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            cursor: pointer;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            list-style: none;
-        }
-
-        .nav-link {
-            color: var(--text-dim);
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.3s ease;
-            cursor: pointer;
-            padding: 0.5rem 1rem;
-            border-radius: 6px;
-        }
-
-        .nav-link:hover,
-        .nav-link.active {
-            color: var(--primary);
-            background: rgba(37, 99, 235, 0.1);
-        }
-
-        .mobile-menu-btn {
-            display: none;
-            background: none;
-            border: none;
-            color: var(--text-light);
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-
-        /* Home Button */
-        .home-btn {
-            position: fixed;
-            bottom: 30px;
-            left: 30px;
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border: none;
-            border-radius: 50%;
-            color: white;
-            font-size: 1.5rem;
-            cursor: pointer;
-            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
-            transition: all 0.3s ease;
-            z-index: 999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .home-btn:hover {
-            transform: scale(1.1);
-            box-shadow: 0 6px 25px rgba(37, 99, 235, 0.4);
-        }
-
-        /* Page Sections */
-        .page {
-            display: none;
-            animation: fadeIn 0.5s ease;
-            min-height: calc(100vh - 80px);
-        }
-
-        .page.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Header */
-        header {
-            padding: 2rem 0;
+        h1 {
             text-align: center;
-            border-bottom: 1px solid #334155;
+            color: #06b6d4;
+            margin-bottom: 20px;
         }
 
-        .logo {
-            font-size: 2.5rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1rem;
+        .cheatsheet {
+            max-width: 900px;
+            margin: auto;
         }
 
-        .tagline {
-            color: var(--text-dim);
-            font-size: 1.2rem;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Hero Section */
-        .hero {
-            text-align: center;
-            padding: 4rem 0;
-        }
-
-        .hero h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(135deg, var(--text-light), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero p {
-            font-size: 1.3rem;
-            color: var(--text-dim);
-            max-width: 700px;
-            margin: 0 auto 2rem;
-        }
-
-        /* Cheatsheet Grid */
-        .cheatsheets-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            padding: 3rem 0;
-        }
-
-        .cheatsheet-card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 2rem;
-            text-align: center;
-            transition: all 0.3s ease;
-            border: 1px solid #334155;
-            position: relative;
-            overflow: hidden;
-            cursor: pointer;
-        }
-
-        .cheatsheet-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-        }
-
-        .cheatsheet-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            border-color: var(--primary);
-        }
-
-        .card-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-        }
-
-        .card-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            color: var(--text-light);
-        }
-
-        .card-desc {
-            color: var(--text-dim);
-            margin-bottom: 1.5rem;
-            line-height: 1.6;
-        }
-
-        .card-stats {
-            display: flex;
-            justify-content: space-around;
-            margin-bottom: 1.5rem;
-            padding: 1rem 0;
-            border-top: 1px solid #334155;
-            border-bottom: 1px solid #334155;
-        }
-
-        .stat {
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary);
-        }
-
-        .stat-label {
-            font-size: 0.8rem;
-            color: var(--text-dim);
-            text-transform: uppercase;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 12px 30px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 2px solid var(--primary);
-            color: var(--primary);
-        }
-
-        .btn-outline:hover {
-            background: var(--primary);
-            color: white;
-        }
-
-        /* Features Section */
-        .features {
-            padding: 4rem 0;
-            background: rgba(30, 41, 59, 0.5);
-            border-radius: 20px;
-            margin: 2rem 0;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-        }
-
-        .feature {
-            text-align: center;
-            padding: 2rem;
-        }
-
-        .feature-icon {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            color: var(--accent);
-        }
-
-        .feature-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-        }
-
-        .feature-desc {
-            color: var(--text-dim);
-        }
-
-        /* Cheatsheet Content Styles */
-        .cheatsheet-content {
-            padding: 2rem 0;
-        }
-
-        .content-header {
-            text-align: center;
-            margin-bottom: 3rem;
-        }
-
-        .content-header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            color: var(--text-light);
-        }
-
-        .content-header p {
-            color: var(--text-dim);
-            font-size: 1.2rem;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Category Styles */
         .category {
-            background: var(--card-bg);
-            border: 1px solid #334155;
+            background: #1e293b;
+            border: 1px solid #06b6d4;
             border-radius: 8px;
-            margin-bottom: 1rem;
+            margin-bottom: 10px;
             overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category:hover {
+            transform: scale(1.02);
         }
 
         .category-header {
-            padding: 1rem 1.5rem;
-            background: rgba(37, 99, 235, 0.1);
-            border-bottom: 1px solid #334155;
-            cursor: pointer;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
             display: flex;
-            justify-content: between;
+            justify-content: space-between;
             align-items: center;
-            font-weight: 600;
+            background: #0f1724;
         }
 
-        .category-header:hover {
-            background: rgba(37, 99, 235, 0.2);
+        .category-header span {
+            transition: transform 0.3s ease;
+        }
+
+        .category-header.active span {
+            transform: rotate(90deg);
         }
 
         .category-body {
             max-height: 0;
             overflow: hidden;
             transition: max-height 0.3s ease;
-        }
-
-        .category-body.active {
-            max-height: 1000px;
+            background: #1e293b;
         }
 
         .command {
-            padding: 1rem 1.5rem;
+            padding: 12px 25px;
             border-bottom: 1px solid #334155;
-            font-family: 'Monaco', 'Menlo', monospace;
-            font-size: 0.9rem;
+            font-family: monospace;
+            font-size: 14px;
             cursor: pointer;
             transition: background 0.2s ease;
         }
 
         .command:hover {
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .command:last-child {
-            border-bottom: none;
-        }
-
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 3rem 0;
-            border-top: 1px solid #334155;
-            margin-top: 4rem;
-        }
-
-        .footer-links {
-            display: flex;
-            justify-content: center;
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .footer-link {
-            color: var(--text-dim);
-            text-decoration: none;
-            transition: color 0.3s ease;
-            cursor: pointer;
-        }
-
-        .footer-link:hover {
-            color: var(--primary);
-        }
-
-        .copyright {
-            color: var(--text-dim);
-            font-size: 0.9rem;
+            background: #0f1724;
         }
 
         /* Responsive */
-        @media (max-width: 768px) {
-            body {
-                padding-top: 70px;
+        @media (max-width: 600px) {
+            .category-header {
+                font-size: 16px;
             }
 
-            .nav-links {
-                display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                right: 0;
-                background: var(--dark-bg);
-                flex-direction: column;
-                padding: 1rem;
-                border-top: 1px solid #334155;
-            }
-
-            .nav-links.active {
-                display: flex;
-            }
-
-            .mobile-menu-btn {
-                display: block;
-            }
-
-            .hero h1 {
-                font-size: 2.5rem;
-            }
-
-            .hero p {
-                font-size: 1.1rem;
-            }
-
-            .cheatsheets-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .footer-links {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .home-btn {
-                bottom: 20px;
-                left: 20px;
-                width: 50px;
-                height: 50px;
-                font-size: 1.2rem;
+            .command {
+                font-size: 13px;
+                padding: 10px 20px;
             }
         }
     </style>
 </head>
 
 <body>
-    <!-- Fixed Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-logo" data-page="home">DevCheats</div>
-            <ul class="nav-links">
-                <li><a class="nav-link active" data-page="home">Home</a></li>
-                <li><a class="nav-link" data-page="python">Python</a></li>
-                <li><a class="nav-link" data-page="docker">Docker</a></li>
-                <li><a class="nav-link" data-page="github">GitHub Actions</a></li>
-                <li><a class="nav-link" data-page="web">Web Dev</a></li>
-            </ul>
-            <button class="mobile-menu-btn">☰</button>
-        </div>
-    </nav>
 
-    <!-- Home Button -->
-    <button class="home-btn" data-page="home">🏠</button>
-
-    <!-- Home Page -->
-    <div id="home" class="page active">
-        <div class="container">
-            <header>
-                <div class="logo">DevCheats</div>
-                <p class="tagline">Interactive cheatsheets for modern developers. Learn faster, code smarter.</p>
-            </header>
-
-            <section class="hero">
-                <h1>Master Your Development Stack</h1>
-                <p>Interactive, searchable cheatsheets with progress tracking. Designed to help intermediate developers
-                    become experts.</p>
-                <a class="btn" data-page="python">Get Started</a>
-            </section>
-
-            <section class="features">
-                <div class="features-grid">
-                    <div class="feature">
-                        <div class="feature-icon">⚡</div>
-                        <h3 class="feature-title">Interactive Learning</h3>
-                        <p class="feature-desc">Copy code snippets, track your progress, and learn through doing</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🔍</div>
-                        <h3 class="feature-title">Smart Search</h3>
-                        <p class="feature-desc">Find exactly what you need with instant search and highlighting</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">📊</div>
-                        <h3 class="feature-title">Progress Tracking</h3>
-                        <p class="feature-desc">Monitor your learning journey with detailed progress metrics</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🎯</div>
-                        <h3 class="feature-title">Advanced Focus</h3>
-                        <p class="feature-desc">Go beyond basics with expert techniques and patterns</p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="cheatsheets-grid">
-                <div class="cheatsheet-card" data-page="python">
-                    <div class="card-icon">🐍</div>
-                    <h3 class="card-title">Python Mastery</h3>
-                    <p class="card-desc">Advanced Python techniques, patterns, and optimization strategies for
-                        intermediate to expert developers</p>
-                    <div class="card-stats">
-                        <div class="stat">
-                            <div class="stat-value">25+</div>
-                            <div class="stat-label">Techniques</div>
-                        </div>
-                        <div class="stat">
-                            <div class="stat-value">6</div>
-                            <div class="stat-label">Categories</div>
-                        </div>
-                    </div>
-                    <a class="btn">Explore Python</a>
-                </div>
-
-                <div class="cheatsheet-card" data-page="docker">
-                    <div class="card-icon">🐳</div>
-                    <h3 class="card-title">Docker & Containers</h3>
-                    <p class="card-desc">Complete Docker commands, best practices, and container orchestration
-                        techniques</p>
-                    <div class="card-stats">
-                        <div class="stat">
-                            <div class="stat-value">40+</div>
-                            <div class="stat-label">Commands</div>
-                        </div>
-                        <div class="stat">
-                            <div class="stat-value">5</div>
-                            <div class="stat-label">Categories</div>
-                        </div>
-                    </div>
-                    <a class="btn">Explore Docker</a>
-                </div>
-
-                <div class="cheatsheet-card" data-page="github">
-                    <div class="card-icon">⚡</div>
-                    <h3 class="card-title">GitHub Actions</h3>
-                    <p class="card-desc">Advanced CI/CD workflows, optimization techniques, and automation patterns</p>
-                    <div class="card-stats">
-                        <div class="stat">
-                            <div class="stat-value">30+</div>
-                            <div class="stat-label">Workflows</div>
-                        </div>
-                        <div class="stat">
-                            <div class="stat-value">6</div>
-                            <div class="stat-label">Categories</div>
-                        </div>
-                    </div>
-                    <a class="btn">Explore GitHub Actions</a>
-                </div>
-
-                <div class="cheatsheet-card" data-page="web">
-                    <div class="card-icon">🚀</div>
-                    <h3 class="card-title">Web Development</h3>
-                    <p class="card-desc">Modern HTML, CSS, JavaScript patterns and responsive design techniques</p>
-                    <div class="card-stats">
-                        <div class="stat">
-                            <div class="stat-value">35+</div>
-                            <div class="stat-label">Patterns</div>
-                        </div>
-                        <div class="stat">
-                            <div class="stat-value">4</div>
-                            <div class="stat-label">Categories</div>
-                        </div>
-                    </div>
-                    <a class="btn">Explore Web Dev</a>
-                </div>
-            </section>
-
-            <section class="features">
-                <div style="text-align: center; margin-bottom: 3rem;">
-                    <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Why Choose DevCheats?</h2>
-                    <p style="color: var(--text-dim); max-width: 600px; margin: 0 auto;">Our cheatsheets are designed
-                        specifically for developers who want to level up their skills</p>
-                </div>
-                <div class="features-grid">
-                    <div class="feature">
-                        <div class="feature-icon">🎓</div>
-                        <h3 class="feature-title">From Intermediate to Expert</h3>
-                        <p class="feature-desc">Skip the basics and dive straight into advanced concepts and patterns
-                        </p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">💡</div>
-                        <h3 class="feature-title">Practical Examples</h3>
-                        <p class="feature-desc">Real-world code snippets you can immediately apply to your projects</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">📈</div>
-                        <h3 class="feature-title">Progress Analytics</h3>
-                        <p class="feature-desc">Track which concepts you've mastered and identify areas for improvement
-                        </p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🔄</div>
-                        <h3 class="feature-title">Always Updated</h3>
-                        <p class="feature-desc">Regular updates with the latest best practices and new features</p>
-                    </div>
-                </div>
-            </section>
-
-            <footer>
-                <div class="footer-links">
-                    <a class="footer-link" data-page="web">Web Development</a>
-                    <a class="footer-link" data-page="python">Python Mastery</a>
-                    <a class="footer-link" data-page="docker">Docker</a>
-                    <a class="footer-link" data-page="github">GitHub Actions</a>
-                </div>
-                <p class="copyright">&copy; 2024 DevCheats. All rights reserved. Built for developers, by developers.
-                </p>
-            </footer>
-        </div>
-    </div>
-
-    <!-- Python Cheatsheet -->
-    <div id="python" class="page">
-        <div class="container">
-            <div class="content-header">
-                <h1>Python Mastery</h1>
-                <p>Advanced techniques, patterns, and optimization strategies for Python developers</p>
-            </div>
-
-            <div class="cheatsheet-content">
-                <!-- Content will be loaded from python.html -->
-                <div id="python-content">
-                    <!-- This will be populated with content from python.html -->
-                </div>
+    <h1>Docker Cheatsheet — Interactive</h1>
+    <div class="cheatsheet">
+        <!-- Category Example -->
+        <div class="category">
+            <div class="category-header">Images <span>&#9654;</span></div>
+            <div class="category-body">
+                <div class="command">docker images</div>
+                <div class="command">docker pull ubuntu</div>
+                <div class="command">docker search nginx</div>
+                <div class="command">docker rmi &lt;image_id&gt;</div>
             </div>
         </div>
-    </div>
 
-    <!-- Docker Cheatsheet -->
-    <div id="docker" class="page">
-        <div class="container">
-            <div class="content-header">
-                <h1>Docker & Containers</h1>
-                <p>Complete Docker commands, best practices, and container orchestration techniques</p>
-            </div>
-
-            <div class="cheatsheet-content">
-                <!-- Content will be loaded from main.html -->
-                <div id="docker-content">
-                    <!-- This will be populated with content from main.html -->
-                </div>
+        <div class="category">
+            <div class="category-header">Containers <span>&#9654;</span></div>
+            <div class="category-body">
+                <div class="command">docker ps</div>
+                <div class="command">docker ps -a</div>
+                <div class="command">docker run -it ubuntu bash</div>
+                <div class="command">docker stop &lt;container_id&gt;</div>
+                <div class="command">docker rm &lt;container_id&gt;</div>
             </div>
         </div>
-    </div>
 
-    <!-- GitHub Actions Cheatsheet -->
-    <div id="github" class="page">
-        <div class="container">
-            <div class="content-header">
-                <h1>GitHub Actions</h1>
-                <p>Advanced CI/CD workflows, optimization techniques, and automation patterns</p>
-            </div>
-
-            <div class="cheatsheet-content">
-                <!-- Content will be loaded from github.html -->
-                <div id="github-content">
-                    <!-- This will be populated with content from github.html -->
-                </div>
+        <div class="category">
+            <div class="category-header">Volumes <span>&#9654;</span></div>
+            <div class="category-body">
+                <div class="command">docker volume create mydata</div>
+                <div class="command">docker volume ls</div>
+                <div class="command">docker run -v mydata:/data ubuntu</div>
             </div>
         </div>
-    </div>
 
-    <!-- Web Development Cheatsheet -->
-    <div id="web" class="page">
-        <div class="container">
-            <div class="content-header">
-                <h1>Web Development</h1>
-                <p>Modern HTML, CSS, JavaScript patterns and responsive design techniques</p>
+        <div class="category">
+            <div class="category-header">Networks <span>&#9654;</span></div>
+            <div class="category-body">
+                <div class="command">docker network ls</div>
+                <div class="command">docker network create mynetwork</div>
+                <div class="command">docker run --network=mynetwork myapp</div>
             </div>
+        </div>
 
-            <div class="cheatsheet-content">
-                <!-- Content will be loaded from index.html -->
-                <div id="web-content">
-                    <!-- This will be populated with content from index.html -->
-                </div>
+        <div class="category">
+            <div class="category-header">Docker Compose <span>&#9654;</span></div>
+            <div class="category-body">
+                <div class="command">docker compose up -d</div>
+                <div class="command">docker compose ps</div>
+                <div class="command">docker compose logs</div>
+                <div class="command">docker compose down</div>
             </div>
         </div>
     </div>
 
     <script>
-        // Page Navigation
-        function showPage(pageId) {
-            // Hide all pages
-            document.querySelectorAll('.page').forEach(page => {
-                page.classList.remove('active');
-            });
-
-            // Show selected page
-            document.getElementById(pageId).classList.add('active');
-
-            // Update active nav link
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('data-page') === pageId) {
-                    link.classList.add('active');
+        const categories = document.querySelectorAll('.category');
+        categories.forEach(cat => {
+            const header = cat.querySelector('.category-header');
+            const body = cat.querySelector('.category-body');
+            header.addEventListener('click', () => {
+                const expanded = body.style.maxHeight && body.style.maxHeight !== '0px';
+                // Collapse all
+                document.querySelectorAll('.category-body').forEach(b => b.style.maxHeight = null);
+                document.querySelectorAll('.category-header').forEach(h => h.classList.remove('active'));
+                if (!expanded) {
+                    body.style.maxHeight = body.scrollHeight + "px";
+                    header.classList.add('active');
                 }
-            });
-
-            // Load content if needed
-            if (pageId !== 'home') {
-                loadCheatsheetContent(pageId);
-            }
-
-            // Scroll to top
-            window.scrollTo(0, 0);
-        }
-
-        // Load cheatsheet content
-        async function loadCheatsheetContent(pageId) {
-            const contentMap = {
-                'python': { file: 'python.html', target: 'python-content' },
-                'docker': { file: 'main.html', target: 'docker-content' },
-                'github': { file: 'github.html', target: 'github-content' },
-                'web': { file: 'index.html', target: 'web-content' }
-            };
-
-            const config = contentMap[pageId];
-            if (!config) return;
-
-            const targetElement = document.getElementById(config.target);
-            if (!targetElement) return;
-
-            // Show loading state
-            targetElement.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-dim);">Loading cheatsheet content...</div>';
-
-            try {
-                const response = await fetch(config.file);
-                if (!response.ok) throw new Error('Failed to load content');
-
-                const html = await response.text();
-
-                // Extract the main content from the HTML
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-
-                // Get the cheatsheet content (adjust selector based on your file structure)
-                let content = '';
-
-                if (pageId === 'python') {
-                    // Extract from python.html structure
-                    const cheatsheet = doc.querySelector('.cheatsheet');
-                    if (cheatsheet) {
-                        content = cheatsheet.innerHTML;
-                    } else {
-                        // Fallback: get body content
-                        const bodyContent = doc.querySelector('body');
-                        content = bodyContent ? bodyContent.innerHTML : html;
-                    }
-                } else if (pageId === 'docker') {
-                    // Extract from main.html (Docker) structure
-                    const cheatsheet = doc.querySelector('.cheatsheet');
-                    if (cheatsheet) {
-                        content = cheatsheet.innerHTML;
-                    } else {
-                        content = html;
-                    }
-                } else if (pageId === 'github') {
-                    // Extract from github.html structure
-                    const cheatsheet = doc.querySelector('.cheatsheet');
-                    if (cheatsheet) {
-                        content = cheatsheet.innerHTML;
-                    } else {
-                        content = html;
-                    }
-                } else if (pageId === 'web') {
-                    // Extract from index.html structure
-                    const cheatsheet = doc.querySelector('.cheatsheet');
-                    if (cheatsheet) {
-                        content = cheatsheet.innerHTML;
-                    } else {
-                        content = html;
-                    }
-                }
-
-                targetElement.innerHTML = content;
-
-                // Re-initialize any interactive elements
-                initializeCheatsheetInteractivity();
-
-            } catch (error) {
-                console.error('Error loading cheatsheet:', error);
-                targetElement.innerHTML = `
-                    <div style="text-align: center; padding: 2rem; color: var(--danger);">
-                        <h3>Error Loading Content</h3>
-                        <p>Unable to load the ${pageId} cheatsheet. Please check if the file exists.</p>
-                        <p><small>Error: ${error.message}</small></p>
-                    </div>
-                `;
-            }
-        }
-
-        // Initialize cheatsheet interactivity
-        function initializeCheatsheetInteractivity() {
-            // Category toggle functionality
-            document.querySelectorAll('.category-header').forEach(header => {
-                header.addEventListener('click', function () {
-                    const body = this.nextElementSibling;
-                    body.classList.toggle('active');
-                });
-            });
-
-            // Copy functionality for commands
-            document.querySelectorAll('.command, .copy-btn').forEach(element => {
-                element.addEventListener('click', function () {
-                    const textToCopy = this.textContent || this.parentElement.querySelector('.technique-code')?.textContent;
-                    if (textToCopy) {
-                        navigator.clipboard.writeText(textToCopy.trim()).then(() => {
-                            // Show copy notification
-                            showNotification('Copied to clipboard!');
-                        });
-                    }
-                });
-            });
-
-            // Search functionality
-            const searchInput = document.querySelector('#search');
-            if (searchInput) {
-                searchInput.addEventListener('input', function () {
-                    const searchTerm = this.value.toLowerCase();
-                    // Implement search logic here
-                });
-            }
-        }
-
-        // Show notification
-        function showNotification(message) {
-            const notification = document.createElement('div');
-            notification.style.cssText = `
-                position: fixed;
-                top: 100px;
-                right: 20px;
-                background: var(--success);
-                color: white;
-                padding: 12px 20px;
-                border-radius: 6px;
-                z-index: 1001;
-                animation: slideIn 0.3s ease;
-            `;
-            notification.textContent = message;
-            document.body.appendChild(notification);
-
-            setTimeout(() => {
-                notification.remove();
-            }, 2000);
-        }
-
-        // Event Listeners
-        document.addEventListener('DOMContentLoaded', function () {
-            // Navigation links
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    showPage(this.getAttribute('data-page'));
-                });
-            });
-
-            // Logo home button
-            document.querySelector('.nav-logo').addEventListener('click', function () {
-                showPage('home');
-            });
-
-            // Home button
-            document.querySelector('.home-btn').addEventListener('click', function () {
-                showPage('home');
-            });
-
-            // Cheatsheet cards on home page
-            document.querySelectorAll('.cheatsheet-card[data-page]').forEach(card => {
-                card.addEventListener('click', function () {
-                    showPage(this.getAttribute('data-page'));
-                });
-            });
-
-            // Footer links
-            document.querySelectorAll('.footer-link').forEach(link => {
-                link.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    showPage(this.getAttribute('data-page'));
-                });
-            });
-
-            // Mobile menu
-            document.querySelector('.mobile-menu-btn').addEventListener('click', function () {
-                document.querySelector('.nav-links').classList.toggle('active');
-            });
-
-            // Close mobile menu when clicking outside
-            document.addEventListener('click', function (e) {
-                if (!e.target.closest('.nav-container')) {
-                    document.querySelector('.nav-links').classList.remove('active');
-                }
-            });
-
-            // Add animation to cards on scroll
-            const observerOptions = {
-                threshold: 0.1,
-                rootMargin: '0px 0px -50px 0px'
-            };
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0)';
-                    }
-                });
-            }, observerOptions);
-
-            // Observe all cheatsheet cards
-            document.querySelectorAll('.cheatsheet-card').forEach(card => {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(20px)';
-                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-                observer.observe(card);
-            });
-
-            // Observe all feature items
-            document.querySelectorAll('.feature').forEach(feature => {
-                feature.style.opacity = '0';
-                feature.style.transform = 'translateY(20px)';
-                feature.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-                observer.observe(feature);
             });
         });
     </script>
+
 </body>
 
 </html>
